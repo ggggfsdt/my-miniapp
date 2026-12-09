@@ -506,7 +506,7 @@ main::-webkit-scrollbar{display:none}
 .bmid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e4d4ff}
 .tiles{position:absolute;inset:0;perspective:520px}
 .pop{display:inline-block;font-size:24px;font-weight:900;animation:popk .5s cubic-bezier(.2,1.6,.4,1)}@keyframes popk{from{transform:scale(.5);opacity:0}}
-.sg{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.sg{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}.sgf,.sgf *{shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
 .sgf{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}
 .sgf path{stroke-width:3;stroke-linejoin:round}.sgf .ex{fill:#7a5a46;stroke:#7a5a46}.sgf .tp{fill:#d49a72;stroke:#d49a72}
 .sgf text{fill:#2a1a10;font:900 6.4px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
@@ -523,7 +523,7 @@ main::-webkit-scrollbar{display:none}
 .mbox{position:relative;width:230px;height:230px;opacity:0;transform:scale(.5);transition:opacity .4s}.mast.on .mbox{opacity:1}
 .mring,.mring svg{width:100%;height:100%}.mring svg{filter:drop-shadow(0 0 14px rgba(255,255,255,.45))}
 .mpct{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;letter-spacing:-2px;padding-bottom:14px}
-.mlbl{position:absolute;left:-30px;right:-30px;bottom:50px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.85}
+.mlbl{position:absolute;left:-30px;right:-30px;bottom:-26px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.85}
 .mc-row{display:flex;gap:14px;align-items:center}.mc-row svg{width:84px;height:84px;flex:0 0 auto}.mc-row b{display:block;font-size:15px}.mc-row span{font-size:11.5px;color:var(--muted)}
 </style>
 </head>
@@ -889,11 +889,16 @@ const playClick=()=>{nz(0,.001,.025,.05,3500,2500,{q:2});osc(1500,0,.001,.03,.02
 let lastTickTime=0;
 function playTick(p=1){const n=performance.now();if(n-lastTickTime<45)return;lastTickTime=n;osc(620+p*520,0,.001,.05,.04,{to:340,type:'triangle',lp:2400});nz(0,.001,.015,.02,2200,1500)}
 const playSpinStart=()=>{nz(0,.25,.6,.05,250,2600,{q:.8});osc(110,0,.2,.5,.05,{to:420,lp:600})};
-const playWin=()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,i*.09,.06,.6));bell(2093,.4,.03,.8)};
-const playLose=()=>{osc(190,0,.01,.5,.07,{to:70,type:'triangle',lp:500,wet:.2});osc(150,.16,.01,.6,.05,{to:55,lp:400})};
+function pad(fs,t,d,v){fs.forEach(f=>[-7,7].forEach(c=>osc(f*Math.pow(2,c/1200),t,d*.3,d*.7,v,{type:'triangle',lp:2200,wet:.6})))}
+const playWin=()=>{osc(70,0,.004,.5,.14,{to:38});nz(0,.002,.2,.05,5000,9000,{q:3});
+ [523.25,659.25,783.99,987.77,1318.5].forEach((f,i)=>bell(f,i*.07,.065,.75));pad([523.25,659.25,783.99,987.77],.05,1.5,.03);
+ for(let i=0;i<7;i++)osc(2400+i*380,.3+i*.055,.002,.35,.018,{wet:.9})};
+const playLose=()=>{osc(311.13,0,.01,.5,.06,{type:'triangle',to:293,lp:900,wet:.35});osc(233.08,.22,.01,.8,.06,{type:'triangle',to:190,lp:700,wet:.35});
+ osc(120,.22,.01,.9,.13,{to:42});nz(0,.03,.6,.045,2200,180,{q:.7,wet:.3})};
 const playBonus=()=>{nz(0,.5,.3,.05,400,5000,{q:1.2});[587.33,880,1174.66,1760].forEach((f,i)=>bell(f,.35+i*.08,.055,.8))};
 const playCoin=()=>{bell(1567.98,0,.04,.3);bell(2093,.07,.04,.3)};
-const playQ=()=>{nz(0,.4,.4,.035,800,6000);[1568,1976,2349,2637,3136].forEach((f,i)=>bell(f,i*.06,.025,.9))};
+const playQ=()=>{nz(0,.55,.5,.05,300,7000,{q:1.5,wet:.5});pad([392,587.33],0,.9,.03);osc(660,0,.05,.5,.035,{to:1980,wet:.7});
+ [1568,2093,2637,3136,3951].forEach((f,i)=>bell(f,.25+i*.07,.03,.95));for(let i=0;i<9;i++)osc(1300+(i%2)*200,.12+i*.055,.001,.035,.02,{type:'square',lp:2600})};
 const playPop=i=>osc(280+i*45,0,.002,.11,.06,{to:900+i*60,lp:3000});
 const playHit=()=>{bell(659.25,0,.07,.6);bell(987.77,.07,.05,.6);osc(90,0,.005,.3,.1,{to:45})};
 const playFill=p=>osc(300+p*500,0,.01,.12,.03,{to:340+p*560,type:'triangle',lp:2000,wet:.3});
@@ -1035,14 +1040,14 @@ function drawUpgWheel(){
   X.beginPath();X.arc(c,c,R,a0,a1);X.strokeStyle=rg(.08+.12*pu);X.lineWidth=w*1.5;X.stroke()}
  /* ? marker: exact port from NFT Upgrader (placed opposite the start, top) */
  const mA=UP.markA;
- if(mA>0){const ea=1-Math.pow(1-mA,3),ov=ea+Math.sin(mA*Math.PI)*.3,pl=.5+.5*Math.sin(now/230),my=c-R,m0=-Math.PI/2-.15*ov,m1=-Math.PI/2+.15*ov,mw=w*1.15*ov;
+ if(mA>0){const ea=1-Math.pow(1-mA,3),ov=ea+Math.sin(mA*Math.PI)*.3,pl=.5+.5*Math.sin(now/230),my=c-R,tt=(now-(UP.markT||now))/1000,wb=Math.exp(-tt*3)*Math.sin(tt*48),sg=wb*.1,m0=-Math.PI/2+sg-.15*ov,m1=-Math.PI/2+sg+.15*ov,mw=w*1.15*ov*(1+wb*.2);
   const ar=(a0,a1,ww,st,dy)=>{X.beginPath();X.arc(c,c+dy,R,a0,a1);X.lineWidth=ww;X.strokeStyle=st;X.lineCap='butt';X.stroke()};
-  let hg=X.createRadialGradient(c,my,0,c,my,w*2.1);hg.addColorStop(0,`rgba(165,100,255,${(.55+.3*pl)*ea})`);hg.addColorStop(1,'rgba(165,100,255,0)');X.fillStyle=hg;X.fillRect(c-w*2.2,my-w*2.2,w*4.4,w*4.4);
-  for(let j=0;j<2;j++){const ph=((now/1100)+j*.5)%1;X.beginPath();X.arc(c,my,w*(.6+ph*1.5),0,7);X.strokeStyle=`rgba(195,150,255,${(1-ph)*.55*ea})`;X.lineWidth=2*k;X.stroke()}
-  X.globalAlpha=Math.min(1,mA*2.5);for(let i=8;i>0;i--)ar(m0,m1,mw,'#2c1a6b',i*k*.8);
-  X.globalAlpha=(.16+.14*pl)*ea;ar(m0,m1,mw*2,'#b88aff',0);ar(m0,m1,mw*1.5,'#c9a3ff',0);X.globalAlpha=Math.min(1,mA*2.5);ar(m0,m1,mw,'#a67bff',0);
-  X.fillStyle='#fff';X.font=`900 ${w*.9*ov}px system-ui`;X.textAlign='center';X.textBaseline='middle';X.fillText('?',c,my+1);X.globalAlpha=1;
-  if(UP.burstT){const dt=(now-UP.burstT)/1000;if(dt<1.4){X.beginPath();X.arc(c,my,w*(.8+dt*1.4),0,7);X.strokeStyle=`rgba(225,195,255,${1-dt/1.4})`;X.lineWidth=4*k;X.stroke()}}}
+  let hg=X.createRadialGradient(c,my,0,c,my,w*2.1);hg.addColorStop(0,`rgba(255,255,255,${(.55+.3*pl)*ea})`);hg.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=hg;X.fillRect(c-w*2.2,my-w*2.2,w*4.4,w*4.4);
+  for(let j=0;j<2;j++){const ph=((now/1100)+j*.5)%1;X.beginPath();X.arc(c,my,w*(.6+ph*1.5),0,7);X.strokeStyle=`rgba(255,255,255,${(1-ph)*.55*ea})`;X.lineWidth=2*k;X.stroke()}
+  X.globalAlpha=Math.min(1,mA*2.5);for(let i=8;i>0;i--)ar(m0,m1,mw,'#7d7f88',i*k*.8);
+  X.globalAlpha=(.16+.14*pl)*ea;ar(m0,m1,mw*2,'#fff',0);ar(m0,m1,mw*1.5,'#fff',0);X.globalAlpha=Math.min(1,mA*2.5);ar(m0,m1,mw,'#fff',0);
+  X.fillStyle='#111';X.font=`900 ${w*.9*ov}px system-ui`;X.textAlign='center';X.textBaseline='middle';X.save();X.translate(c+Math.sin(sg)*R,my+1);X.rotate(wb*.45);X.fillText('?',0,0);X.restore();X.globalAlpha=1;
+  if(UP.burstT){const dt=(now-UP.burstT)/1000;if(dt<1.4){X.beginPath();X.arc(c,my,w*(.8+dt*1.4),0,7);X.strokeStyle=`rgba(255,255,255,${1-dt/1.4})`;X.lineWidth=4*k;X.stroke()}}}
  if(!UP.bmode)drawUpgPointer(X,c,R,k,(UP.theta+180)*DEG);else if(UP.bmode==2)drawUpgPointer(X,c,50*k,k*.6,UP.bth*DEG);
 }
 function drawUpgPointer(ctx,c,R,k,th){
@@ -1088,7 +1093,7 @@ function upgSpin(fast){
  UP.mark=mark;UP.markA=0;UP.burstT=0;let qs=0;
  const cur=((UP.theta%360)+360)%360,total=360*(fast?3+(Math.random()*3|0):6+(Math.random()*5|0))+((dest-cur)+360)%360,st=UP.theta,T=fast?2100+Math.random()*600:8800+Math.random()*2200,t0=performance.now();let ls=Math.floor(UP.theta/30);
  (function f(n){const p=Math.min(1,(n-t0)/T);UP.theta=st+total*easeSpin(p);UP.markA=mark?Math.max(0,Math.min(1,((n-t0)-T*.12)/(T*.18))):0;
-  if(mark&&!qs&&UP.markA>0){qs=1;playQ()}
+  if(mark&&!qs&&UP.markA>0){qs=1;UP.markT=performance.now();playQ()}
   const sg=Math.floor(UP.theta/30);if(sg!=ls){ls=sg;playTick(vel(p))}
   p<1?requestAnimationFrame(f):spinEnd(win,bonus,bet)})(t0);
 }
@@ -1103,9 +1108,9 @@ function spinEnd(win,bonus,bet){
 }
 
 /* ===== bonus: stages text in centre, tiles roll, arrow spins ===== */
-const BRM=21,BRI=16,BRO=26,BTV=[1,2,3,5,8];
+const BRM=23.3,BRI=19,BRO=27.5,BTV=[1,2,3,5,8];
 function bpol(r,d){const a=d*DEG;return(50+r*Math.sin(a)).toFixed(2)+' '+(50-r*Math.cos(a)).toFixed(2)}
-function bsec(ci){const a0=ci-19.3,a1=ci+19.3,ro=BRO-1.5,ri=BRI+1.5;return'M'+bpol(ro,a0)+'A'+ro+' '+ro+' 0 0 1 '+bpol(ro,a1)+'L'+bpol(ri,a1)+'A'+ri+' '+ri+' 0 0 0 '+bpol(ri,a0)+'Z'}
+function bsec(ci){const a0=ci-15.5,a1=ci+15.5,ro=BRO-1.5,ri=BRI+1.5;return'M'+bpol(ro,a0)+'A'+ro+' '+ro+' 0 0 1 '+bpol(ro,a1)+'L'+bpol(ri,a1)+'A'+ri+' '+ri+' 0 0 0 '+bpol(ri,a0)+'Z'}
 function bface(ci){const xy=bpol(BRM,ci).split(' '),d=bsec(ci);return`<svg class='sgf' viewBox='0 0 100 100'><path class='ex' d='${d}' transform='translate(0 1.7)'/><path class='tp' d='${d}'/><text x='${xy[0]}' y='${xy[1]}'>X1</text></svg>`}
 function sgT(s){s.el.style.transform=`translate(${(-Math.sin(s.a)*s.d).toFixed(3)}%,${(Math.cos(s.a)*s.d).toFixed(3)}%) rotate3d(${Math.cos(s.a)},${Math.sin(s.a)},0,${s.th}deg) scale(${s.sc})`}
 function setFace(f,v){f.querySelector('text').textContent='X'+v;f.classList.toggle('m',v>1)}
@@ -1118,7 +1123,7 @@ async function bonusRun(bet){
  for(let i=0;i<8;i++){const a=i*45*DEG,el=document.createElement('div');el.className='sg';el.innerHTML=bface(i*45)+bface(i*45);
   const f=el.children[0],b=el.children[1],org=(50+BRM*Math.sin(a)).toFixed(2)+'% '+(50-BRM*Math.cos(a)).toFixed(2)+'%';
   el.style.transformOrigin=f.style.transformOrigin=b.style.transformOrigin=org;b.style.transform='rotate3d('+Math.cos(a)+','+Math.sin(a)+',0,180deg)';
-  box.appendChild(el);const s={el,f,b,a,th:0,d:0,sc:0,m:1};sgT(s);SG.push(s)}
+  box.appendChild(el);const s={el,f,b,a,th:0,d:0,sc:.001,m:1};sgT(s);SG.push(s)}
  for(let i=0;i<8;i++){const s=SG[i];anim2(480*K,p=>{s.sc=1+2.70158*Math.pow(p-1,3)+1.70158*Math.pow(p-1,2);sgT(s)});playPop(i);await sleep(150*K+40)}
  await sleep(500*K);
  for(const s of SG){const m=bpick(BTV,[34,22,12,6,3]),H=5+Math.floor(Math.random()*4);let lh=0;
@@ -1161,7 +1166,7 @@ function renderMast(){
  $('skinRow').innerHTML=SK.map((s,i)=>i<UP.unl?`<button class="sk ${i==UP.skin?'on':''}" onclick="setSkin(${i})">${s.n}</button>`:`<button class="sk lk" disabled>🔒</button>`).join('');
  $('mastCard').innerHTML=`<div class="mc-row">${mastSvg(UP.prog,'mcs')}<div><b>Upgrade mastery</b><span>${Math.round(UP.prog)}% · next design: ${UP.unl<SK.length?SK[UP.unl].n:'all unlocked'}<br>Reach 100% to unlock a new wheel &amp; arrow</span></div></div>`}
 function setSkin(i){UP.skin=i;upgBg=null;renderMast();saveUpg()}
-function spring(from,to,cb,o={}){return new Promise(r=>{const k=o.k||90,c=o.c||7;let x=from,v=0,last=performance.now();(function f(n){let dt=Math.min(.033,(n-last)/1000);last=n;
+function spring(from,to,cb,o={}){return new Promise(r=>{const k=o.k||90,c=o.c||7;let x=from,v=0,last=performance.now();(function f(n){let dt=Math.max(0,Math.min(.033,(n-last)/1000));last=n;
  for(let i=0;i<2;i++){v+=(-k*(x-to)-c*v)*dt/2;x+=v*dt/2}cb(x,v);if(Math.abs(x-to)<.02&&Math.abs(v)<.4){cb(to,0);r()}else requestAnimationFrame(f)})(last)})}
 let mastBusy=false;
 async function showMast(d){
@@ -1599,7 +1604,7 @@ function go(name){
       upgBg = null;
       upgRender();
       drawUpgWheel();
-      UP.shown=0;
+      UP.shown=0;renderMast();
     });
   }
 }
